@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Polling unit result{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Polling unit result</h1>
+  <p class="sub">Choose a Local Government, then a Ward, then a Polling Unit (Delta State).</p>
+  <label for="lga">Local Government</label>
+  <select id="lga">
+    <option value="">Select a local government</option>
+    {% for l in lgas %}<option value="{{ l.lga_id }}">{{ l.lga_name }}</option>{% endfor %}
+  </select>
+  <label for="ward">Ward</label>
+  <select id="ward" disabled><option value="">Select a local government first</option></select>
+  <label for="pu">Polling unit</label>
+  <select id="pu" disabled><option value="">Select a ward first</option></select>
+</div>
+<div id="result"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const lga = document.getElementById('lga'), ward = document.getElementById('ward'),
+        pu = document.getElementById('pu'), result = document.getElementById('result');
+
+  lga.addEventListener('change', function () {
+    result.innerHTML = ''; resetSelect(pu, 'Select a ward first');
+    if (!lga.value) { resetSelect(ward, 'Select a local government first'); return; }
+    getJSON('/api/wards/' + lga.value).then(function (d) { fillSelect(ward, d, 'Select a ward'); });
+  });
+  ward.addEventListener('change', function () {
+    result.innerHTML = '';
+    if (!ward.value) { resetSelect(pu, 'Select a ward first'); return; }
+    getJSON('/api/polling_units/' + ward.value).then(function (d) { fillSelect(pu, d, 'Select a polling unit'); });
+  });
+  pu.addEventListener('change', function () {
+    result.innerHTML = '';
+    if (!pu.value) return;
+    getJSON('/api/results/' + pu.value).then(function (d) {
+      const card = document.createElement('div'); card.className = 'card';
+      const title = document.createElement('h1');
+      title.textContent = (d.info.name || 'Polling unit') + (d.info.number ? ' (' + d.info.number + ')' : '');
+      const sub = document.createElement('p'); sub.className = 'sub';
+      sub.textContent = d.info.lga_name + ' LGA, ' + d.info.ward_name + ' ward';
+      card.appendChild(title); card.appendChild(sub);
+      if (d.scores.length === 0) {
+        const p = document.createElement('p'); p.className = 'muted';
+        p.textContent = 'No results have been announced for this polling unit yet.'; card.appendChild(p);
+      } else { renderScores(card, d.scores, d.total); }
+      result.appendChild(card);
+    });
+  });
+</script>
+{% endblock %}

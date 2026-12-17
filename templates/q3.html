@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Add new polling unit result{% endblock %}
+{% block content %}
+<form method="post" class="card">
+  <h1>Add a new polling unit result</h1>
+  <p class="sub">Pick where the polling unit is, then enter the score for every party.</p>
+
+  <label for="lga">Local Government</label>
+  <select id="lga" name="lga" required>
+    <option value="">Select a local government</option>
+    {% for l in lgas %}<option value="{{ l.lga_id }}" {{ 'selected' if values.get('lga') == l.lga_id|string }}>{{ l.lga_name }}</option>{% endfor %}
+  </select>
+
+  <label for="ward">Ward</label>
+  <select id="ward" name="ward" required disabled><option value="">Select a local government first</option></select>
+
+  <div class="grid">
+    <div><label for="name">Polling unit name</label>
+      <input type="text" id="name" name="name" value="{{ values.get('name', '') }}" required></div>
+    <div><label for="number">Polling unit number <span class="muted">(optional)</span></label>
+      <input type="text" id="number" name="number" value="{{ values.get('number', '') }}"></div>
+  </div>
+
+  <label>Party scores</label>
+  <div class="grid">
+    {% for p in parties %}
+    <div><label for="score_{{ p }}" style="font-weight:500;margin:6px 0 4px">{{ p }}</label>
+      <input type="number" min="0" step="1" id="score_{{ p }}" name="score_{{ p }}" value="{{ values.get('score_' + p, '') }}" required></div>
+    {% endfor %}
+  </div>
+
+  <label for="entered_by">Your name</label>
+  <input type="text" id="entered_by" name="entered_by" value="{{ values.get('entered_by', '') }}" required>
+
+  <button type="submit">Save result</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const lga = document.getElementById('lga'), ward = document.getElementById('ward');
+  const keepWard = "{{ values.get('ward', '') }}";
+  function loadWards(selected) {
+    if (!lga.value) { resetSelect(ward, 'Select a local government first'); return; }
+    getJSON('/api/wards/' + lga.value).then(function (d) {
+      fillSelect(ward, d, 'Select a ward'); if (selected) ward.value = selected;
+    });
+  }
+  lga.addEventListener('change', function () { loadWards(''); });
+  if (lga.value) loadWards(keepWard);   // keeps the choice if the form is shown again after an error
+</script>
+{% endblock %}
