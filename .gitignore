@@ -1,0 +1,14 @@
+# Local database (rebuilt from bincom_test.sql on first run)
+bincom.db
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+

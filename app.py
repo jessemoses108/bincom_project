@@ -38,7 +38,7 @@ DB_FILE = os.path.join(BASE_DIR, "bincom.db")
 SQL_DUMP = os.path.join(BASE_DIR, "bincom_test.sql")
 
 app = Flask(__name__)
-app.secret_key = "change-me"  # needed for flash messages
+app.secret_key = os.urandom(24)  # for flash messages 
 
 # The parties as they are stored in announced_pu_results (char(4) column,
 # so LABOUR is stored as LABO, matching the existing data).
@@ -243,4 +243,4 @@ def question3():
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True)
+    app.run()
